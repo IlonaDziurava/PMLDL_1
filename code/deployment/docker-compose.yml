@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: ../.. # go to project root so Docker can see everything
+      dockerfile: code/deployment/api/Dockerfile
+    container_name: api
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    command: uvicorn code.deployment.api.api:app --host 0.0.0.0 --port 8000
+
+  app:
+    build:
+      context: ./app
+    container_name: app
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      - STREAMLIT_SERVER_HEADLESS=true
